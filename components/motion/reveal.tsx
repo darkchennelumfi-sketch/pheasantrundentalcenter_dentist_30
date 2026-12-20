@@ -1,15 +1,9 @@
 "use client";
 
-import * as React from "react";
-import { motion, useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
+import { motion } from "motion/react";
 
-type RevealProps = {
-  children: React.ReactNode;
-  className?: string;
-  delay?: number;
-  y?: number;
-  once?: boolean;
-};
+import { useScrollReveal } from "@/lib/use-scroll-reveal";
 
 export function Reveal({
   children,
@@ -17,44 +11,53 @@ export function Reveal({
   delay = 0,
   y = 26,
   once = true,
-}: RevealProps) {
-  const reduceMotion = useReducedMotion();
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  y?: number;
+  once?: boolean;
+}) {
+  const { ref, state } = useScrollReveal<HTMLDivElement>({ once });
+  const hidden = state === "hidden";
 
   return (
     <motion.div
+      ref={ref}
       className={className}
-      initial={reduceMotion ? false : { opacity: 0, y }}
-      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once, margin: "-12% 0px -10% 0px" }}
-      transition={{
-        duration: 0.75,
-        delay,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+      initial={false}
+      animate={hidden ? { opacity: 0, y } : { opacity: 1, y: 0 }}
+      transition={
+        hidden
+          ? { duration: 0 }
+          : { duration: 0.75, delay, ease: [0.22, 1, 0.36, 1] }
+      }
     >
       {children}
     </motion.div>
   );
 }
 
-type StaggerProps = {
-  children: React.ReactNode;
+export function Stagger({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: ReactNode;
   className?: string;
   delay?: number;
-};
+}) {
+  const { ref, state } = useScrollReveal<HTMLDivElement>();
 
-export function Stagger({ children, className, delay = 0 }: StaggerProps) {
   return (
     <motion.div
+      ref={ref}
       className={className}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-10% 0px" }}
+      initial={false}
+      animate={state === "hidden" ? "hidden" : "visible"}
       variants={{
         hidden: {},
-        visible: {
-          transition: { staggerChildren: 0.09, delayChildren: delay },
-        },
+        visible: { transition: { staggerChildren: 0.09, delayChildren: delay } },
       }}
     >
       {children}
@@ -66,16 +69,14 @@ export function StaggerItem({
   children,
   className,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }) {
-  const reduceMotion = useReducedMotion();
-
   return (
     <motion.div
       className={className}
       variants={{
-        hidden: reduceMotion ? { opacity: 1 } : { opacity: 0, y: 22 },
+        hidden: { opacity: 0, y: 22, transition: { duration: 0 } },
         visible: {
           opacity: 1,
           y: 0,

@@ -25,7 +25,7 @@ export function Philosophy() {
                 alt="The Pheasant Run Dental Center practice"
                 fill
                 sizes="(min-width: 1024px) 42vw, 90vw"
-                className="object-cover"
+                className="object-cover object-[5%_center]"
               />
               <div className="absolute inset-0 bg-linear-to-t from-ink/30 via-transparent to-transparent" />
             </div>

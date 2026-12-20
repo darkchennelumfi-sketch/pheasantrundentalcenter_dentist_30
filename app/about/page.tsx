@@ -110,7 +110,7 @@ export default function AboutPage() {
                     alt="Pheasant Run Dental Center"
                     fill
                     sizes="(min-width: 1024px) 38vw, 90vw"
-                    className="object-cover"
+                    className="object-cover object-[5%_center]"
                   />
                   <div className="absolute inset-0 bg-linear-to-t from-ink/45 via-transparent to-transparent" />
                 </div>

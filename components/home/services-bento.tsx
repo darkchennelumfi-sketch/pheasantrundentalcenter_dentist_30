@@ -19,11 +19,13 @@ function ServiceCard({
   slug,
   index,
   dark = false,
+  feature = false,
   className,
 }: {
   slug: string;
   index: number;
   dark?: boolean;
+  feature?: boolean;
   className?: string;
 }) {
   const service = getService(slug);
@@ -40,6 +42,13 @@ function ServiceCard({
         className,
       )}
     >
+      {feature ? (
+        <service.icon
+          aria-hidden="true"
+          strokeWidth={0.6}
+          className="pointer-events-none absolute -right-8 top-6 hidden size-72 text-gold-soft/25 transition-transform duration-700 group-hover:scale-105 md:block"
+        />
+      ) : null}
       <div className="relative z-10 flex items-start justify-between gap-4">
         <span
           className={cn(
@@ -128,7 +137,8 @@ export function ServicesBento() {
               slug="dental-implants"
               index={0}
               dark
-              className="min-h-[27rem]"
+              feature
+              className="md:min-h-[27rem]"
             />
           </Reveal>
           <Reveal className="md:col-span-5" delay={0.08}>

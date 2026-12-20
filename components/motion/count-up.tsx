@@ -1,45 +1,44 @@
 "use client";
 
-import * as React from "react";
-import { useInView, useReducedMotion } from "motion/react";
+import { useEffect, useState } from "react";
 
-type CountUpProps = {
+import { useScrollReveal } from "@/lib/use-scroll-reveal";
+import { cn } from "@/lib/utils";
+
+export function CountUp({
+  value,
+  suffix = "",
+  duration = 1500,
+  className,
+}: {
   value: number;
   suffix?: string;
   duration?: number;
-};
+  className?: string;
+}) {
+  const { ref, state } = useScrollReveal<HTMLSpanElement>({
+    rootMargin: "100000px 0px -40px 0px",
+  });
+  const [progress, setProgress] = useState(0);
 
-export function CountUp({ value, suffix = "", duration = 1500 }: CountUpProps) {
-  const ref = React.useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-15% 0px" });
-  const reduceMotion = useReducedMotion();
-  const [display, setDisplay] = React.useState(0);
-
-  React.useEffect(() => {
-    if (!inView) return;
-    if (reduceMotion) {
-      const frame = requestAnimationFrame(() => setDisplay(value));
-      return () => cancelAnimationFrame(frame);
-    }
-
+  useEffect(() => {
+    if (state !== "shown") return;
     let frame = 0;
     const start = performance.now();
-
     const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(Math.round(eased * value));
-      if (progress < 1) {
-        frame = requestAnimationFrame(tick);
-      }
+      const next = Math.min(Math.max((now - start) / duration, 0), 1);
+      setProgress(1 - Math.pow(1 - next, 3));
+      if (next < 1) frame = requestAnimationFrame(tick);
     };
-
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [duration, inView, reduceMotion, value]);
+  }, [state, duration]);
+
+  // The real value is shown until the counter is known to be below the fold.
+  const display = state === "static" ? value : Math.round(value * progress);
 
   return (
-    <span ref={ref} className="tabular-nums">
+    <span ref={ref} className={cn("tabular-nums", className)}>
       {display}
       {suffix}
     </span>

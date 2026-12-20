@@ -101,7 +101,7 @@ export function SiteHeader() {
                   <Link
                     href={item.href}
                     className={cn(
-                      "focus-ring flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.8rem] font-semibold transition-colors",
+                      "focus-ring flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-2 text-[0.8rem] font-semibold transition-colors",
                       isActive(item.href)
                         ? "text-oxblood"
                         : "text-ink-muted hover:text-ink",
@@ -131,7 +131,7 @@ export function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "focus-ring rounded-full px-3.5 py-2 text-[0.8rem] font-semibold transition-colors",
+                    "focus-ring whitespace-nowrap rounded-full px-3.5 py-2 text-[0.8rem] font-semibold transition-colors",
                     isActive(item.href)
                       ? "text-oxblood"
                       : "text-ink-muted hover:text-ink",
